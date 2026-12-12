@@ -6,6 +6,7 @@
   pkgs,
   pkgs-unstable,
   inputs,
+  lib,
   username,
   gitName,
   gitEmail,
@@ -17,7 +18,7 @@
     ../modules/nvidia.nix
     ../modules/fonts.nix
     ../modules/stylix.nix
-    ../modules/commonsyspkgs.nix
+    ../modules/groups
     ../modules/core/virtualization/libvirt.nix
     ../modules/core/security/sops.nix
   ];
@@ -28,6 +29,7 @@
   boot.loader.systemd-boot.configurationLimit = 5;
   boot.kernelPackages = pkgs.linuxPackages_xanmod;
   boot.tmp.useTmpfs = true;
+  systemd.services.NetworkManager-wait-online.enable = false;
   #zramSwap enabled
   zramSwap = {
     enable = true;
@@ -39,10 +41,6 @@
     enable = true;
     scheduler = "scx_lavd";
   };
-
-  hardware.nvidia.dynamicBoost.enable = true;
-  # powerprofile management
-  services.power-profiles-daemon.enable = true;
 
   networking.hostName = "nixos"; # Define your hostname.
   #networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant
@@ -56,9 +54,6 @@
     0.0.0.0 paradiseenhanced-s1.battleye.com
   '';
 
-  #System encryption
-  boot.initrd.luks.devices."luks-d2879559-8f56-4cf4-9b57-12a66d051a2e".device =
-    "/dev/disk/by-uuid/d2879559-8f56-4cf4-9b57-12a66d051a2e";
   # Set your time zone.
   services.automatic-timezoned.enable = true;
   # Select internationalisation properties.
@@ -76,19 +71,6 @@
     LC_TIME = "en_IN";
   };
 
-  # Enable the X11 windowing system.
-  services.xserver.enable = true;
-  #SDDM Configuration
-  services.displayManager.sddm.enable = true;
-  services.displayManager.sddm.theme = "sddm-astronaut-theme";
-  services.displayManager.sddm.wayland.enable = true;
-  services.displayManager.sddm.extraPackages = with pkgs; [
-    qt6.qtbase
-    qt6.qttools
-    qt6.qtmultimedia
-  ];
-  services.displayManager.defaultSession = "hyprland";
-  programs.hyprland.enable = true;
   #hyprlock
   security.pam.services.hyprlock = { };
   # Configure keymap in X11
@@ -96,9 +78,6 @@
     layout = "us";
     variant = "";
   };
-
-  # Enable CUPS to print documents.
-  #services.printing.enable = true;
 
   # Enable sound with pipewire.
   services.pulseaudio.enable = false;
@@ -132,6 +111,7 @@
   home-manager.useGlobalPkgs = true;
   home-manager.useUserPackages = true;
   home-manager.backupFileExtension = "hm.bk.duck";
+  home-manager.overwriteBackup = true;
   home-manager.users.${username} = import ../../home/profiles/desktop.nix;
   home-manager.sharedModules = [ inputs.dark-send.homeManagerModules.default ];
   home-manager.extraSpecialArgs = {
@@ -143,40 +123,29 @@
       ;
   };
 
+  duckos.packages = {
+    desktop.enable = lib.mkDefault true;
+    base.enable = lib.mkDefault true;
+    network.enable = lib.mkDefault true;
+    hardware.enable = lib.mkDefault true;
+    dev.enable = lib.mkDefault true;
+    gaming.enable = lib.mkDefault true;
+    theming.enable = lib.mkDefault true;
+  };
+
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages =
     (with pkgs; [
-      hollywood
-      gamemode
-      heroic
-      jdk11
-      lutris
-      pkgs.javaPackages.openjfx17
-      protonplus
-      protonup-qt
       proton-vpn
-      vulkan-loader
-      vulkan-tools
-      wine
       weechat
-      winetricks
       evince
-      nodejs_22
-      hugo
-      neomutt
-      hyprland
-      xwayland
-      asusctl
-      thunar
-      tumbler
       sddm-astronaut
-      libimobiledevice
       appimage-run
-      btrfs-progs
+      obs-studio
+      davinci-resolve
 
       bibata-cursors
-      mangohud
       papirus-icon-theme
     ])
     ++ (with pkgs-unstable; [
@@ -184,74 +153,11 @@
     ]);
 
   #permitted Insecure Packages
-  nixpkgs.config.permittedInsecurePackages = [
-    "gradle-7.6.6"
-  ];
+  #nixpkgs.config.permittedInsecurePackages = [
+  #];
 
-  #Flake reference for NH
-  environment.sessionVariables = {
-    #NH_FLAKE = "/etc/nixos";
-  };
-
-  #Gaming
-  programs.steam = {
-    enable = true;
-    remotePlay.openFirewall = true;
-    dedicatedServer.openFirewall = true;
-    localNetworkGameTransfers.openFirewall = true;
-  };
-
-  #gamemode
-  programs.gamemode.enable = true;
-  #Bluetooth configuration
-  hardware.bluetooth.enable = true;
-  hardware.bluetooth.powerOnBoot = true;
-  #logitech udev rules
-  hardware.logitech.wireless.enable = true;
-  hardware.logitech.wireless.enableGraphical = true;
-  #experimental features enabled
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
-
-  #services enable
-  #atuin
-  services.atuin.enable = true;
-  #tailscale
-  services.tailscale.enable = true;
-  #xwayland
-  programs.xwayland.enable = true;
-  #gamescope
-  programs.gamescope = {
-    enable = true;
-    capSysNice = true;
-  };
-  #Asusd
-  services.asusd.enable = true;
   #sshd
   services.openssh.enable = false;
-  #ollama
-  services.ollama.enable = true;
-  #thunar plugins and tumbler
-  services.tumbler.enable = true;
-  programs.thunar = {
-    enable = true;
-    plugins = with pkgs; [
-      thunar-archive-plugin
-      thunar-volman
-      thunar-media-tags-plugin
-    ];
-  };
-
-  programs.nh = {
-    enable = true;
-    flake = "path:/etc/nixos";
-  };
-
-  #enabling nix-index
-  programs.command-not-found.enable = false;
-  programs.nix-index.enable = true;
   # Open ports in the firewall.
   #networking.firewall.allowedTCPPorts = [ 8080 ];
   #networking.firewall.allowedUDPPorts = [ ... ];

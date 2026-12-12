@@ -12,7 +12,7 @@
   };
 
   services.xserver.videoDrivers = [ "nvidia" ];
-
+  hardware.nvidia.dynamicBoost.enable = true;
   # NVIDIA DRIVER SETTINGS
   hardware.nvidia = {
     # Modesetting is required.

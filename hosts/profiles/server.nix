@@ -9,13 +9,14 @@
   username,
   gitName,
   gitEmail,
+  lib,
   ...
 }:
 
 {
   imports = [
     ../../hardware/hardware-server.nix
-    ../modules/commonsyspkgs.nix
+    ../modules/groups
     ../modules/core/security/fail2ban.nix
     ../modules/core/security/ssh.nix
     ../modules/core/virtualization/docker.nix
@@ -139,40 +140,13 @@
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
-  #Flake reference for NH
-  environment.sessionVariables = {
-    NH_FLAKE = "/etc/nixos";
+  duckos.packages = {
+    base.enable = lib.mkDefault true;
+    network.enable = lib.mkDefault true;
+    hardware.enable = lib.mkDefault true;
+    dev.enable = lib.mkDefault true;
+    server.enable = lib.mkDefault true;
   };
-
-  # List packages installed in system profile. To search, run:
-  # $ nix search wget
-  environment.systemPackages = with pkgs; [
-    openssh
-    sshguard
-    zoxide
-    docker-compose
-    transmission_4
-    iptables
-    openvpn
-    jellyfin
-    jellyfin-web
-    jellyfin-ffmpeg
-    python3
-    python3Packages.pyxdg
-    python3Packages.beautifulsoup4
-    python3Packages.aiohttp
-    python3Packages.pyperclip
-    virtualenv
-    w3m
-    openssl
-    syncthing
-    wakeonlan
-    ethtool
-    fail2ban
-    xclip
-    smartmontools
-    starship
-  ];
 
   # Experimental features enabled
   nix.settings.experimental-features = [

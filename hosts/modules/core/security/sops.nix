@@ -8,7 +8,7 @@
   sops = {
     defaultSopsFile = ../../../../secrets/desktop.yaml;
     defaultSopsFormat = "yaml";
-    age.keyFile = "/home/${username}/.config/sops/age/keys.txt";
+    age.keyFile = "/var/lib/sops-nix/key.txt";
     secrets."${username}-password" = {
       neededForUsers = true;
     };

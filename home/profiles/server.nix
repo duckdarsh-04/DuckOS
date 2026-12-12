@@ -21,21 +21,6 @@
   # release notes.
   home.stateVersion = "25.05"; # Please read the comment before changing.
 
-  home.packages = with pkgs; [
-    bat
-    phetch
-    amfora
-    ranger
-    figlet
-    git
-    lolcat
-    cowsay
-    cmatrix
-    hollywood
-    tmux
-    kitty
-  ];
-
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
   # plain files is through 'home.file'.
   home.file = {

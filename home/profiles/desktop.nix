@@ -5,6 +5,7 @@
   username,
   gitName,
   gitEmail,
+  lib,
   ...
 }:
 {
@@ -22,6 +23,7 @@
     ../modules/dotfiles/cava.nix
     #../modules/dotfiles/obsidian.nix
     ../modules/dotfiles/hyprland/default.nix
+    ../modules/groups
   ];
 
   home.username = username;
@@ -29,58 +31,19 @@
   home.stateVersion = "24.11";
   home.packages =
     (with pkgs; [
-      aria2
-      audacity
-      discord
-      localsend
-      htop
-      cmatrix
-      brave
-      kitty
-      kitty-themes
-      vlc
-      fastfetch
-      ranger
-      pavucontrol
-      starship
-      waybar
-      rofi
-      brightnessctl
-      swaybg
-      hyprlock
-      hypridle
-      hyprshot
-      wlogout
-      awww
-      wl-clipboard
-      onlyoffice-desktopeditors
-      swayosd
-      teams-for-linux
-      #obsidian
-      sl
-      magic-wormhole
-      amfora
-      cava
-      swaynotificationcenter
-      git
-      git-cliff
-      keepassxc
-      cliphist
-      wl-clip-persist
-      nwg-clipman
-      tmux
-      zapzap
-      telegram-desktop
-      imv
-      libnotify
-      jellyfin-desktop
-      fladder
 
     ])
 
     ++ (with pkgs-unstable; [
       obsidian
     ]);
+
+  duckos.apps = {
+    session.enable = lib.mkDefault true;
+    comms.enable = lib.mkDefault true;
+    media.enable = lib.mkDefault true;
+    general.enable = lib.mkDefault true;
+  };
 
   programs.home-manager.enable = true;
   programs.starship.enable = true;
@@ -90,15 +53,9 @@
   };
   services.dark-send.enable = true;
 
-  programs.git = {
-    enable = true;
-    settings.user.name = gitName;
-    settings.user.email = gitEmail;
-    settings.init.defaultBranch = "main";
-    settings.safe.directory = [ "/etc/nixos" ];
-  };
-
-  services.swayosd.enable = true;
   stylix.targets.gtk.enable = true;
-  stylix.targets.qt.enable = false;
+  stylix.targets.qt.enable = true;
+  stylix.targets.gnome.enable = true;
+  gtk.gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
+  gtk.gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
 }
