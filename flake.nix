@@ -10,6 +10,10 @@
     sops-nix.url = "github:Mic92/sops-nix";
     colmena.url = "github:zhaofengli/colmena";
     synfetch.url = "github:SXSLVT/synfetch";
+    duckos-personal = {
+      url = "git+file:///etc/nixos/personal";
+      flake = false;
+    };
   };
 
   outputs =
@@ -24,7 +28,7 @@
     }:
     let
       system = "x86_64-linux";
-      personal = import ./personal.nix;
+      personal = import "${inputs.duckos-personal}/personal.nix";
       username = personal.username;
       hostname = personal.hostname;
       hostnameServer = personal.hostnameServer;
@@ -94,6 +98,7 @@
         ${hostnameServer} = nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = {
+            inherit inputs;
             inherit username;
             inherit hostnameServer;
             inherit gitName;
@@ -106,6 +111,7 @@
         meta = {
           nixpkgs = pkgs;
           specialArgs = {
+            inherit inputs;
             inherit username;
             inherit hostnameServer;
             inherit gitName;

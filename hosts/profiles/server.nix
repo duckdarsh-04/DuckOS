@@ -4,6 +4,7 @@
 
 {
   config,
+  inputs,
   pkgs,
   pkgs-unstable,
   username,
@@ -15,7 +16,7 @@
 
 {
   imports = [
-    ../../hardware/hardware-server.nix
+    (inputs.duckos-personal + "/hardware/hardware-server.nix")
     ../modules/groups
     ../modules/core/security/fail2ban.nix
     ../modules/core/security/ssh.nix
