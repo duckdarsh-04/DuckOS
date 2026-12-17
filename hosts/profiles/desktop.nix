@@ -156,12 +156,12 @@
   #];
 
   #sshd
-  services.openssh.enable = false;
+  services.openssh.enable = true;
   # Open ports in the firewall.
   #networking.firewall.allowedTCPPorts = [ 8080 ];
   #networking.firewall.allowedUDPPorts = [ ... ];
   # Or disable the firewall altogether.
-  networking.firewall.enable = true;
+  networking.firewall.enable = false;
 
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).

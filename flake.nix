@@ -8,10 +8,6 @@
     dark-send.url = "github:duckdarsh-04/dark-send";
     sops-nix.url = "github:Mic92/sops-nix";
     synfetch.url = "github:SXSLVT/synfetch";
-    duckos-personal = {
-      url = "git+file:///etc/nixos/personal";
-      flake = false;
-    };
   };
 
   outputs =
@@ -25,13 +21,6 @@
     }:
     let
       system = "x86_64-linux";
-      personal = import "${inputs.duckos-personal}/personal.nix";
-      username = personal.username;
-      hostname = personal.hostname;
-      hostnameServer = personal.hostnameServer;
-      gitName = personal.gitName;
-      gitEmail = personal.gitEmail;
-
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
@@ -72,6 +61,7 @@
           ];
         }
       ];
+
     in
     {
       formatter.${system} = pkgs.alejandra;
@@ -103,39 +93,5 @@
         };
 
       lib.mkHost = args: nixpkgs.lib.nixosSystem ({ inherit system; } // self.lib.hostConfig args);
-
-      nixosConfigurations = {
-        ${hostname} = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = {
-            inherit inputs;
-            inherit pkgs-unstable;
-            inherit username;
-            inherit hostname;
-            inherit gitName;
-            inherit gitEmail;
-          };
-          modules = [
-            ./hosts/profiles/desktop.nix
-            (inputs.duckos-personal + "/hardware/hardware-desktop.nix")
-          ]
-          ++ desktopModules;
-        };
-
-        # Server
-        ${hostnameServer} = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = {
-            inherit inputs;
-            inherit username;
-            inherit hostnameServer;
-            inherit gitName;
-            inherit gitEmail;
-          };
-          modules = serverModules ++ [
-            (inputs.duckos-personal + "/hardware/hardware-server.nix")
-          ];
-        };
-      };
     };
 }

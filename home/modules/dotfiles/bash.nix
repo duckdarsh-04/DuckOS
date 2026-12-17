@@ -25,7 +25,6 @@
       ll = "ls -lah";
       gs = "git status";
       btop = "btop --force-utf";
-      rb = "nh os switch";
       ls = "eza --icons --group-directories-first";
       nv = "sudo nvim";
     };

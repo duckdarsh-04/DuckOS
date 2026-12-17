@@ -86,22 +86,6 @@
         "type": "github"
       }
     },
-    "duckos-personal": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797309126,
-        "narHash": "sha256-3D7z7pX7TzPUmY3azAEFVVofeU3V83TJldSK+/XwkSo=",
-        "ref": "refs/heads/main",
-        "rev": "3e458b2f323f4b7c004f3cadb6d16547605f0aaa",
-        "revCount": 1,
-        "type": "git",
-        "url": "file:///etc/nixos/personal"
-      },
-      "original": {
-        "type": "git",
-        "url": "file:///etc/nixos/personal"
-      }
-    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -426,7 +410,6 @@
     "root": {
       "inputs": {
         "dark-send": "dark-send",
-        "duckos-personal": "duckos-personal",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": "nixpkgs-unstable",

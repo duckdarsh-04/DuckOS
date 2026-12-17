@@ -34,6 +34,7 @@
       wl-clipboard
       wlogout
       keepassxc
+      quickshell
     ];
   };
 }

@@ -27,7 +27,7 @@
 
       exec-once = [
         "$terminal"
-        "waybar"
+        "quickshell"
         "awww-daemon"
         "awww img ~/wallpapers/wallhaven-3lgxx3_1920x1080.png --transition-type slide --transition-fps 60"
         "hypridle"
