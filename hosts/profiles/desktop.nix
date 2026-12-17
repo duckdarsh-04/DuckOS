@@ -14,7 +14,6 @@
 }:
 {
   imports = [
-    (inputs.duckos-personal + "/hardware/hardware-desktop.nix")
     ../modules/nvidia.nix
     ../modules/fonts.nix
     ../modules/stylix.nix

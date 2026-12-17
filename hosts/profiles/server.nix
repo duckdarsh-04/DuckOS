@@ -16,7 +16,6 @@
 
 {
   imports = [
-    (inputs.duckos-personal + "/hardware/hardware-server.nix")
     ../modules/groups
     ../modules/core/security/fail2ban.nix
     ../modules/core/security/ssh.nix

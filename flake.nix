@@ -8,7 +8,6 @@
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     dark-send.url = "github:duckdarsh-04/dark-send";
     sops-nix.url = "github:Mic92/sops-nix";
-    colmena.url = "github:zhaofengli/colmena";
     synfetch.url = "github:SXSLVT/synfetch";
     duckos-personal = {
       url = "git+file:///etc/nixos/personal";
@@ -23,7 +22,6 @@
       nixpkgs-unstable,
       nvf,
       home-manager,
-      colmena,
       ...
     }:
     let
@@ -50,6 +48,20 @@
         modules = [ ./nvf.nix ];
       };
       neovimPkg = neovimConfiguration.neovim;
+      desktopModules = [
+        inputs.stylix.nixosModules.stylix
+        inputs.nvf.nixosModules.default
+        inputs.home-manager.nixosModules.default
+        inputs.sops-nix.nixosModules.sops
+        {
+          config.environment.systemPackages = [
+            neovimPkg
+            inputs.zen-browser.packages.${system}.default
+            inputs.synfetch.packages.${system}.default
+          ];
+        }
+      ];
+
       serverModules = [
         ./hosts/profiles/server.nix
         inputs.nvf.nixosModules.default
@@ -67,6 +79,33 @@
       formatter.${system} = pkgs.alejandra;
       packages.${system}.default = neovimPkg;
 
+      lib.hostConfig =
+        {
+          personal,
+          hardware,
+          extraModules ? [ ],
+        }:
+        {
+          specialArgs = {
+            hostnameServer = personal.hostname;
+            inherit inputs pkgs-unstable;
+            inherit (personal)
+              username
+              hostname
+              gitName
+              gitEmail
+              ;
+          };
+          modules = [
+            ./hosts/profiles/${personal.profile}.nix
+            hardware
+          ]
+          ++ (if personal.profile == "server" then serverModules else desktopModules)
+          ++ extraModules;
+        };
+
+      lib.mkHost = args: nixpkgs.lib.nixosSystem ({ inherit system; } // self.lib.hostConfig args);
+
       nixosConfigurations = {
         ${hostname} = nixpkgs.lib.nixosSystem {
           inherit system;
@@ -80,20 +119,11 @@
           };
           modules = [
             ./hosts/profiles/desktop.nix
-            inputs.stylix.nixosModules.stylix
-            inputs.nvf.nixosModules.default
-            inputs.home-manager.nixosModules.default
-            inputs.sops-nix.nixosModules.sops
-            {
-              config.environment.systemPackages = [
-                neovimPkg
-                inputs.zen-browser.packages.${system}.default
-                inputs.colmena.packages.${system}.colmena
-                inputs.synfetch.packages.${system}.default
-              ];
-            }
-          ];
+            (inputs.duckos-personal + "/hardware/hardware-desktop.nix")
+          ]
+          ++ desktopModules;
         };
+
         # Server
         ${hostnameServer} = nixpkgs.lib.nixosSystem {
           inherit system;
@@ -104,26 +134,9 @@
             inherit gitName;
             inherit gitEmail;
           };
-          modules = serverModules;
-        };
-      };
-      colmenaHive = colmena.lib.makeHive {
-        meta = {
-          nixpkgs = pkgs;
-          specialArgs = {
-            inherit inputs;
-            inherit username;
-            inherit hostnameServer;
-            inherit gitName;
-            inherit gitEmail;
-          };
-        };
-        ${hostnameServer} = {
-          deployment = {
-            targetHost = "100.104.174.121";
-            targetUser = username;
-          };
-          imports = serverModules;
+          modules = serverModules ++ [
+            (inputs.duckos-personal + "/hardware/hardware-server.nix")
+          ];
         };
       };
     };
